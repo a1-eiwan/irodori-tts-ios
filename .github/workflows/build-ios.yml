@@ -4,10 +4,13 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    tags: ['v*']
 
 jobs:
   build:
     runs-on: macos-26
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -47,3 +50,12 @@ jobs:
           name: irodori-ios-unsigned
           path: artifacts
           if-no-files-found: error
+
+      - name: Publish release with .ipa (tag builds only)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" artifacts/Irodori-unsigned.ipa \
+            --title "${{ github.ref_name }}" \
+            --notes "Unsigned Irodori iOS build with deep-link speak support (irodori://speak?text=...). Install with SideStore. First launch downloads the model (~2-3 GB) inside the app."
