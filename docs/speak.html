@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Irodoriで読み上げ</title>
+<style>
+  body { font-family: -apple-system, sans-serif; text-align: center;
+         padding: 3em 1.2em; background: #17171c; color: #f5f0e8; }
+  h1 { font-size: 1.3em; }
+  #t { opacity: .85; line-height: 1.8; margin: 1.2em auto; max-width: 34em; }
+  a.btn { display: inline-block; margin-top: 1em; padding: 1em 2.2em;
+          background: #c0272d; color: #fff; border-radius: 999px;
+          text-decoration: none; font-size: 1.15em; }
+</style>
+</head>
+<body>
+<h1>ぎるちゃんの声で読み上げ</h1>
+<p id="t"></p>
+<a class="btn" id="go" href="#">Irodoriアプリで開く</a>
+<script>
+  var text = new URLSearchParams(location.search).get('text') || '';
+  document.getElementById('t').textContent = text;
+  var url = 'irodori://speak?text=' + encodeURIComponent(text);
+  document.getElementById('go').href = url;
+  // Try an automatic jump; if the browser blocks it, the button still works.
+  setTimeout(function () { location.href = url; }, 600);
+</script>
+</body>
+</html>
