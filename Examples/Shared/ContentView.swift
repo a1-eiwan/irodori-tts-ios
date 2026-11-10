@@ -62,6 +62,18 @@ struct ContentView: View {
             .scrollDismissesKeyboard(.interactively)
         }
         .tint(StudioStyle.accent)
+        .onOpenURL { url in
+            // Deep link: irodori://speak?text=<percent-encoded text>
+            // Sets the text field and starts synthesis + playback.
+            // A model must already be selected/downloaded in the app;
+            // if none is ready yet, speak() reports that in the status line.
+            guard url.scheme == "irodori",
+                  let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+                  let text = components.queryItems?.first(where: { $0.name == "text" })?.value,
+                  !text.isEmpty else { return }
+            model.text = text
+            if !model.busy { model.speak() }
+        }
         .fileImporter(isPresented: $importing,
                       allowedContentTypes: importKind == .model ? [.folder] : [.audio]) { result in
             switch result {

@@ -1,0 +1,49 @@
+name: Build iOS sample (unsigned)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build IrodoriiOS (unsigned, generic iOS device)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Examples/IrodoriSamples.xcodeproj \
+            -scheme IrodoriiOS \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DD \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tee build.log
+
+      - name: Collect .app and package unsigned .ipa
+        run: |
+          mkdir -p artifacts Payload
+          cp -R build/DD/Build/Products/Release-iphoneos/*.app artifacts/
+          cp -R build/DD/Build/Products/Release-iphoneos/*.app Payload/
+          zip -qry artifacts/Irodori-unsigned.ipa Payload
+          ls -la artifacts
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: irodori-ios-unsigned
+          path: artifacts
+          if-no-files-found: error
