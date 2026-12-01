@@ -23,7 +23,9 @@ import IrodoriTTS
     @Published var statistics = ""
     @Published var busy = false
     @Published var recording = false
-    @Published var consent = false
+    @Published var consent = UserDefaults.standard.bool(forKey: "voiceConsent") {
+        didSet { UserDefaults.standard.set(consent, forKey: "voiceConsent") }
+    }
     @Published var outputURL: URL?
     private let engine = IrodoriEngine()
     @Published var result: SynthesisResult?
