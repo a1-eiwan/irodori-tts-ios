@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Irodoriで読み上げ（LiveContainer版）</title>
+<style>
+  body { font-family: -apple-system, sans-serif; text-align: center;
+         padding: 3em 1.2em; background: #17171c; color: #f5f0e8; }
+  h1 { font-size: 1.3em; }
+  #t { opacity: .85; line-height: 1.8; margin: 1.2em auto; max-width: 34em; }
+  a.btn { display: inline-block; margin-top: 1em; padding: 1em 2.2em;
+          background: #c0272d; color: #fff; border-radius: 999px;
+          text-decoration: none; font-size: 1.15em; }
+  p.note { opacity: .6; font-size: .9em; margin-top: 2.2em; line-height: 1.7; }
+  p.note a { color: #f5f0e8; }
+</style>
+</head>
+<body>
+<h1>ぎるちゃんの声で読み上げ（LiveContainer版）</h1>
+<p id="t"></p>
+<a class="btn" id="go" href="#">LiveContainer経由で開く</a>
+<p class="note">LiveContainerの中にIrodoriが入っていない場合は開けません。<br>
+単体版Irodori用は<a id="standalone" href="#">通常の橋渡しページ</a>からどうぞ。</p>
+<script>
+  var text = new URLSearchParams(location.search).get('text') || '';
+  document.getElementById('t').textContent = text;
+
+  // The URL the Irodori app itself understands (same as speak.html).
+  var deepLink = 'irodori://speak?text=' + encodeURIComponent(text);
+
+  // LiveContainer launch URL, per LiveContainer's own source
+  // (LCAppListView.handleURL / installApp): host "livecontainer-launch",
+  // "bundle-name" is matched against the guest app's install folder name,
+  // which is "<bundleId>.app" (NOT the bare bundle id), "open-url" is the
+  // base64 (UTF-8) of the URL to hand to the guest app after launch.
+  // "container-folder-name" is optional; omitted = default container.
+  function b64utf8(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = '';
+    bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  // container-folder-name is intentionally omitted: it is a device-local
+  // identifier and this page is public. LiveContainer falls back to the
+  // app's default/selected container when it is not specified.
+  var url = 'livecontainer://livecontainer-launch'
+          + '?bundle-name=org.example.irodori.coreml.ios.app'
+          + '&open-url=' + encodeURIComponent(b64utf8(deepLink));
+  document.getElementById('go').href = url;
+  document.getElementById('standalone').href =
+    'speak.html?text=' + encodeURIComponent(text);
+  // Try an automatic jump; if the browser blocks it, the button still works.
+  setTimeout(function () { location.href = url; }, 600);
+</script>
+</body>
+</html>
